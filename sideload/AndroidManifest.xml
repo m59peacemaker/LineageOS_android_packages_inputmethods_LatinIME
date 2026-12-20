@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged over the source's manifest for the sideload build, for what a device refuses to have twice.
+     The source defines a permission, and a package may not define one that another package with another signature has defined already, as the system's keyboard has; so the sideload build does not define it.
+     No two packages may share a content provider's authority, and the one AndroidX's startup library gives its provider is made from the application id, which the sideload build shares with the system's keyboard; so it is given another here. The dictionary provider's is a resource, replaced in res/. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <permission android:name="com.android.inputmethod.latin.HIDE_SOFT_INPUT"
+        tools:node="remove" />
+
+    <application>
+        <provider android:name="androidx.startup.InitializationProvider"
+            android:authorities="com.android.inputmethod.latin.sideload.androidx-startup"
+            tools:replace="android:authorities" />
+    </application>
+
+</manifest>

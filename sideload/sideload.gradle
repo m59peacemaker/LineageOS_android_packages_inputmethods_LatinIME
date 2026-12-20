@@ -1,0 +1,22 @@
+// A Gradle init script that gives the build one more build type, sideload: the debug build under another package name, so that it installs beside the keyboard a device has as a system app, whose own signature no build of this source can match. The package is renamed in the built manifest only, since the source's resource files name the package themselves, and so do not link under another application id. What else must differ for the two to coexist is in the manifest and the resources beside this file. scripts/build-sideload runs it.
+allprojects {
+    plugins.withId('com.android.application') {
+        android {
+            buildTypes {
+                sideload {
+                    initWith debug
+                    matchingFallbacks = ['debug']
+                }
+            }
+            sourceSets {
+                sideload {
+                    manifest.srcFile "${rootDir}/scripts/sideload/AndroidManifest.xml"
+                    res.srcDirs = ["${rootDir}/scripts/sideload/res"]
+                }
+            }
+            androidResources {
+                additionalParameters '--rename-manifest-package', 'com.android.inputmethod.latin.sideload'
+            }
+        }
+    }
+}

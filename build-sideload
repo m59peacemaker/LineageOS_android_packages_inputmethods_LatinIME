@@ -1,0 +1,11 @@
+#!/bin/sh
+# Builds the branch that is checked out as an APK that installs beside the keyboard a device has as a system app, and copies it to local/build: scripts/build-sideload. A device takes scripts/build-debug's APK only in place of its system keyboard, and only if its system was signed with AOSP's test key; this one is the same code as the package com.android.inputmethod.latin.sideload, listed among input methods as "LatinIME (sideload)". What differs is in scripts/sideload.
+set -eu
+cd "$(dirname "$0")/.."
+scripts/gradle --init-script scripts/sideload/sideload.gradle assembleSideload
+mkdir -p local/build
+
+for apk in build/outputs/apk/sideload/*.apk; do
+  cp "$apk" local/build/
+  echo "local/build/$(basename "$apk")"
+done
