@@ -1,0 +1,7 @@
+#!/bin/sh
+# Runs Gradle tasks of the branch that is checked out, by its own wrapper, with the toolchain in local/, once setup has made ready what is missing: scripts/gradle TASK..., as scripts/gradle assembleFossDebug, or scripts/gradle --stop.
+set -eu
+cd "$(dirname "$0")/.."
+sh scripts/setup.sh
+. ./scripts/env.sh
+exec ./gradlew "$@"

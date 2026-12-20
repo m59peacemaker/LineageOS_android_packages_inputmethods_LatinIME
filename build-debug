@@ -1,0 +1,11 @@
+#!/bin/sh
+# Builds the debug APK of the branch that is checked out, with its native library, and copies it to local/build: scripts/build-debug. It is the package com.android.inputmethod.latin, signed with the key the source gives debug builds, java/shared.keystore.
+set -eu
+cd "$(dirname "$0")/.."
+scripts/gradle assembleDebug
+mkdir -p local/build
+
+for apk in build/outputs/apk/debug/*.apk; do
+  cp "$apk" local/build/
+  echo "local/build/$(basename "$apk")"
+done

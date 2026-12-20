@@ -1,0 +1,17 @@
+# What scripts/setup.sh puts in local/toolchain, each at the version given here: read by scripts/env.sh, and so by every script. One NAME=value a line. What is fetched directly is checked against its checksum; the Android SDK's packages are installed by Google's android program, which checks its own downloads.
+
+# The JDK is Temurin 17, which the Android Gradle plugin of build.gradle needs at the least. The SHA-256 is the one Adoptium lists for the Linux x64 archive.
+JDK_VERSION=17.0.21.1+2
+JDK_SHA256=0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4
+
+# Android's command-line tools, which hold the android program. The build number is the one in the archive's name, and the SHA-1 the one Google's package index lists.
+CMDLINE_TOOLS_VERSION=24.0
+CMDLINE_TOOLS_BUILD=17093898
+CMDLINE_TOOLS_SHA1=004febf4fc1c08a429c3a8bb9811ce5b48c69652
+
+# The SDK's packages. ANDROID_PLATFORM is compileSdk of build.gradle; ANDROID_BUILD_TOOLS and ANDROID_NDK are the versions the Android Gradle plugin of that file uses when the file names none, the NDK for the code in native/: a source branch that raises any of them needs these raised too.
+ANDROID_PLATFORM=35
+ANDROID_PLATFORM_REVISION=2
+ANDROID_BUILD_TOOLS=33.0.1
+ANDROID_NDK=25.1.8937393
+ANDROID_PLATFORM_TOOLS=37.0.3
