@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The manifest of the test APK that scripts/test builds, in place of the source's tests/AndroidManifest.xml, which the Android Gradle plugin refuses for its package attribute. The plugin adds the instrumentation that runs the tests.
+     The activities are those of the version of androidx.test that the source's build.gradle pins. That version declares them without android:exported, which a build that targets Android 12 or later must state, so it is stated here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <application>
+        <uses-library android:name="android.test.runner" />
+        <activity android:name="androidx.test.core.app.InstrumentationActivityInvoker$BootstrapActivity"
+            android:exported="false" />
+        <activity android:name="androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity"
+            android:exported="false" />
+        <activity android:name="androidx.test.core.app.InstrumentationActivityInvoker$EmptyFloatingActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>

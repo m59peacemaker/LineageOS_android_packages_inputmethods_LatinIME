@@ -17,7 +17,7 @@ The APK is the package `com.android.inputmethod.latin`, the one a LineageOS devi
 
 ## What is where
 
-- `scripts/`, tracked on `devops`: `build-debug`; `gradle`, which runs any Gradle task, and which `build-debug` goes through; `setup.sh`, which `gradle` runs first, and which fetches what is missing; `pins.txt`, the versions; `env.sh`, the environment.
+- `scripts/`, tracked on `devops`: `build-debug`; `build-sideload`, which builds the APK that installs beside a device's own keyboard; `test`, which runs named test classes of the source on a device, against that APK; `gradle`, which runs any Gradle task, and which `build-debug` goes through; `setup.sh`, which `gradle` runs first, and which fetches what is missing; `pins.txt`, the versions; `env.sh`, the environment.
 - `local/`, untracked, and safe to delete at any time, since `setup.sh` and a build make it again: `local/toolchain`, the JDK and the Android SDK with its NDK; `local/downloads`, what was downloaded; `local/gradle` and `local/m2`, Gradle's distribution and dependencies; `local/android`, in place of `~/.android`; `local/build`, the APK.
 
 Nothing is used from the machine's own JDK, `~/.gradle`, `~/.android` or `~/.m2`, and nothing is written outside `local/`, but for Gradle's own output in the source checkout, `build` and `.gradle`, which upstream ignores, and one line `setup.sh` adds to `.git/info/exclude`, which keeps `scripts/` and `local/` out of `git status` on every source branch.

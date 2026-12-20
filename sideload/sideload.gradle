@@ -1,5 +1,8 @@
 // A Gradle init script that gives the build one more build type, sideload: the debug build under another package name, so that it installs beside the keyboard a device has as a system app, whose own signature no build of this source can match. The package is renamed in the built manifest only, since the source's resource files name the package themselves, and so do not link under another application id. What else must differ for the two to coexist is in the manifest and the resources beside this file. scripts/build-sideload runs it.
-allprojects {
+// The source's tests are built against the sideload build too, so that scripts/test can run them on such a device: the test APK is told that the package it tests has the other name, and takes the manifest in tests/ beside this file, since the Android Gradle plugin refuses the source's, tests/AndroidManifest.xml, for the package attribute it has. The source's test files do not all compile in this build, so the test APK holds only those that the property testSources names, as patterns with commas between them.
+def sideloadPackage = 'com.android.inputmethod.latin.sideload'
+
+allprojects { project ->
     plugins.withId('com.android.application') {
         android {
             buildTypes {
@@ -8,14 +11,27 @@ allprojects {
                     matchingFallbacks = ['debug']
                 }
             }
+            testBuildType 'sideload'
             sourceSets {
                 sideload {
                     manifest.srcFile "${rootDir}/scripts/sideload/AndroidManifest.xml"
                     res.srcDirs = ["${rootDir}/scripts/sideload/res"]
                 }
             }
-            androidResources {
-                additionalParameters '--rename-manifest-package', 'com.android.inputmethod.latin.sideload'
+        }
+        androidComponents {
+            finalizeDsl { extension ->
+                extension.sourceSets.androidTest.manifest.srcFile "${rootDir}/scripts/sideload/tests/AndroidManifest.xml"
+            }
+            onVariants(selector().withBuildType('sideload')) { variant ->
+                variant.androidResources.aaptAdditionalParameters.addAll(['--rename-manifest-package', sideloadPackage])
+                variant.androidTest?.androidResources?.aaptAdditionalParameters?.addAll(['--rename-instrumentation-target-package', sideloadPackage])
+            }
+        }
+        def testSources = project.findProperty('testSources')
+        if (testSources) {
+            project.tasks.withType(JavaCompile).matching { it.name == 'compileSideloadAndroidTestJavaWithJavac' }.configureEach {
+                include(testSources.split(','))
             }
         }
     }
