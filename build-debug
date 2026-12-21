@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the debug APK of the branch that is checked out, with its native library, and copies it to local/build: scripts/build-debug. It is the package com.android.inputmethod.latin, signed with the key the source gives debug builds, java/shared.keystore.
+# scripts/build-debug: builds the debug APK of the branch that is checked out, with the APK's native library, and copies the APK to local/build. The APK's package is com.android.inputmethod.latin, and the APK is signed with java/shared.keystore, the key that the source's build.gradle gives debug builds.
 set -eu
 cd "$(dirname "$0")/.."
 scripts/gradle assembleDebug

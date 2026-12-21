@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The manifest of the test APK that scripts/test builds, in place of the source's tests/AndroidManifest.xml, which the Android Gradle plugin refuses for its package attribute. The plugin adds the instrumentation that runs the tests.
-     The activities are those of the version of androidx.test that the source's build.gradle pins. That version declares them without android:exported, which a build that targets Android 12 or later must state, so it is stated here. -->
+<!-- The manifest of the test APK that scripts/test builds. It is used in place of the source's tests/AndroidManifest.xml, because the Android Gradle plugin fails on the package attribute of that file. The plugin adds the instrumentation that runs the tests.
+     The three activities belong to the version of androidx.test that the source's build.gradle pins. That version declares the activities without android:exported, and a build that targets Android 12 or later has to state android:exported for each activity, so this manifest states it. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.READ_CONTACTS" />

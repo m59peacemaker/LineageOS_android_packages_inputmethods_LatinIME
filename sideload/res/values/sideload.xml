@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Resources of the sideload build that replace the source's: a name to tell it from the system's keyboard by where input methods are listed, and an authority of its own for its content provider, since no two packages on a device may share one. -->
+<!-- Resources of the sideload build that replace the source's. english_ime_name is the name in the list of input methods, where the name tells the sideload keyboard from the system keyboard. authority is the authority of the dictionary content provider, which has to differ from the system keyboard's, because no two packages on a device may have a provider with the same authority. -->
 <resources>
     <string name="english_ime_name" translatable="false">LatinIME (sideload)</string>
     <string name="authority" translatable="false">com.android.inputmethod.dictionarypack.aosp.sideload</string>

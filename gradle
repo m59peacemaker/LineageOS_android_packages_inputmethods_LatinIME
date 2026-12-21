@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs Gradle tasks of the branch that is checked out, by its own wrapper, with the toolchain in local/, once setup has made ready what is missing: scripts/gradle TASK..., as scripts/gradle assembleDebug, or scripts/gradle --stop.
+# scripts/gradle TASK...: runs Gradle tasks of the branch that is checked out, with the branch's own Gradle wrapper and the toolchain in local/, after scripts/setup.sh has fetched the parts of the toolchain that are missing. For example: scripts/gradle assembleDebug, or scripts/gradle --stop.
 set -eu
 cd "$(dirname "$0")/.."
 sh scripts/setup.sh

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs tests of the branch that is checked out on the device that adb reaches: scripts/test TEST_CLASS..., as scripts/test GamepadKeyNavigatorTests. It builds the sideload APK and a test APK that holds the named classes of tests/src, installs both, and runs the test APK's tests. The sideload APK replaces the one a device has from scripts/build-sideload. The source's test files do not all compile in this build, so only the named ones are built.
+# scripts/test TEST_CLASS...: runs test classes of the branch that is checked out on the device that adb is connected to. For example: scripts/test GamepadKeyNavigatorTests. The script builds the sideload APK and a test APK that contains the named classes of tests/src, installs both APKs, and runs the tests of the test APK. The sideload APK replaces a sideload APK that was installed from scripts/build-sideload's output. Some of the source's test files do not compile in the Gradle build, so the test APK contains only the named classes.
 set -eu
 cd "$(dirname "$0")/.."
 [ $# -ge 1 ] || { echo "usage: scripts/test TEST_CLASS..." >&2; exit 2; }
@@ -16,5 +16,5 @@ adb=$ANDROID_HOME/platform-tools/adb
 "$adb" install -r build/outputs/apk/androidTest/sideload/*.apk
 result=$("$adb" shell am instrument -w com.android.inputmethod.latin.tests/androidx.test.runner.AndroidJUnitRunner)
 echo "$result"
-# am instrument exits with 0 even if a test fails, and prints a line that starts with OK only if all pass.
+# am instrument exits with 0 even if a test fails. It prints a line that starts with OK only if every test passes.
 echo "$result" | grep -q '^OK '

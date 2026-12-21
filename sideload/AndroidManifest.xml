@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Merged over the source's manifest for the sideload build, for what a device refuses to have twice.
-     The source defines a permission, and a package may not define one that another package with another signature has defined already, as the system's keyboard has; so the sideload build does not define it.
-     No two packages may share a content provider's authority, and the one AndroidX's startup library gives its provider is made from the application id, which the sideload build shares with the system's keyboard; so it is given another here. The dictionary provider's is a resource, replaced in res/. -->
+<!-- Merged over the source's manifest in the sideload build. It changes the two things that Android does not allow the sideload keyboard to have in common with the system keyboard.
+     The source's manifest defines the permission com.android.inputmethod.latin.HIDE_SOFT_INPUT. The system keyboard defines the same permission, and Android does not install a package that defines a permission which a package with another signature has defined, so the sideload build does not define the permission.
+     No two packages on a device may have a content provider with the same authority. AndroidX's startup library makes the authority of its provider from the application id, which the sideload build has in common with the system keyboard, so this manifest gives that provider another authority. The authority of the dictionary provider is a resource, which res/values/sideload.xml replaces. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 

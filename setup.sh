@@ -1,9 +1,9 @@
 #!/bin/sh
-# What a build needs, made ready in local/: what is not there yet fetched, each at the version scripts/pins.txt gives: the JDK; Android's command-line tools, and by their android program the SDK's platform, build-tools, NDK and platform-tools; then a Gradle home whose settings keep Gradle inside local/ too. What is already there at its pinned version is kept, and a different version stops the script. Nothing is written outside local/, but for one line in .git/info/exclude, which keeps scripts/ and local/ out of git status on every source branch. It needs a POSIX shell, git, curl, tar, unzip, sha256sum and sha1sum; scripts/gradle runs it before each task.
+# Puts what a build uses into local/, each part at the version that scripts/pins.txt gives: the JDK; Android's command-line tools; the SDK's platform, build-tools, NDK and platform-tools, which the android program of the command-line tools installs; and a Gradle home whose settings keep Gradle's files inside local/. The script fetches only the parts that are not in local/. If the command-line tools or a package of the SDK is in local/ at a version other than the pinned version, the script stops. The script writes nothing outside local/, except one line for scripts/ and one for local/ in .git/info/exclude, which keep the two out of git status on every source branch. The script runs with a POSIX shell, git, curl, tar, unzip, sha256sum and sha1sum, and scripts/gradle runs the script before each task.
 #
 #   scripts/setup.sh [--accept-android-terms]
 #
-# Installing the SDK's packages accepts Android's terms, https://developer.android.com/studio/terms: the script asks first, unless they were accepted in this local/ before or --accept-android-terms is given.
+# Installing the SDK's packages accepts Android's terms, https://developer.android.com/studio/terms. If the terms were not accepted in this local/ before and --accept-android-terms is not given, the script reads y or N from its input before it installs the packages. If the answer is not y, the script stops.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -33,7 +33,7 @@ done
 
 mkdir -p local/downloads local/toolchain local/android local/m2 "$GRADLE_USER_HOME"
 
-# Fetches a URL into local/downloads under a name, unless a file of that name is there, and checks the file against its checksum either way: fetch URL sha256|sha1 CHECKSUM NAME. A download takes its name only once it is whole, and a file with the wrong checksum is set aside, so that the next run fetches it again.
+# fetch URL sha256|sha1 CHECKSUM NAME. If local/downloads has no file NAME, the function downloads URL to NAME.part, and renames NAME.part to NAME after the download is complete. In both cases the function then computes the file's checksum. If the checksum is not CHECKSUM, the function renames the file to NAME.rejected and stops the script, so the next run downloads the file again.
 fetch() {
   file=local/downloads/$4
   if [ ! -f "$file" ]; then
@@ -48,7 +48,7 @@ fetch() {
   fi
 }
 
-# Unpacks an archive whose one top directory is named $2 to $3, which takes its name only once it is whole.
+# unpack ARCHIVE TOP DESTINATION: unpacks ARCHIVE, whose one top directory is named TOP, into a temporary directory, and moves TOP to DESTINATION after the unpacking is complete, so DESTINATION never holds a part of the archive.
 unpack() {
   unpacked=$(mktemp -d local/downloads/unpacked.XXXXXX)
   case $1 in
@@ -67,7 +67,7 @@ if [ ! -x "$JAVA_HOME/bin/java" ]; then
   unpack "local/downloads/$archive" "jdk-$JDK_VERSION" "$JAVA_HOME"
 fi
 
-# A part of the SDK's revision, as the package itself records it, or nothing if it is not there.
+# revision DIRECTORY: prints the revision that the SDK package in DIRECTORY records in its source.properties. If the package is not installed, the function prints nothing.
 revision() {
   sed -n 's/^Pkg\.Revision *= *//p' "$ANDROID_HOME/$1/source.properties" 2> /dev/null || true
 }
@@ -82,7 +82,7 @@ fi
 found=$(revision cmdline-tools/latest)
 [ "$found" = "$CMDLINE_TOOLS_VERSION" ] || stop "local/toolchain/android-sdk/cmdline-tools/latest is $found, not $CMDLINE_TOOLS_VERSION"
 
-# Notes a package of the SDK to install if it is not there: package DIRECTORY NAME VERSION.
+# package DIRECTORY NAME VERSION. If the SDK package in DIRECTORY is not installed, the function adds NAME@VERSION to the list of packages to install. If the package is installed at a version other than VERSION, the function stops the script.
 missing=
 package() {
   found=$(revision "$1")
@@ -111,10 +111,10 @@ if [ -n "$missing" ]; then
   fi
 
   echo "installing$missing"
-  # The android program reports how it is used to Google unless told not to. It records the acceptance in the SDK's licenses, which also lets the Android Gradle plugin fetch what a source branch needs beyond the pins.
+  # Without --no-metrics, the android program sends data about its use to Google. The android program records the acceptance of the terms in the SDK's licenses directory, and with that record the Android Gradle plugin can fetch the SDK packages that a source branch uses beyond the pinned packages.
   # shellcheck disable=SC2086  # $missing is a list of packages
   "$command_line_tools/bin/android" --no-metrics sdk install $missing
 fi
 
-# Maven's local repository is ~/.m2 unless Gradle is told otherwise.
+# Maven's local repository is ~/.m2 if no other directory is given to Gradle.
 echo "systemProp.maven.repo.local=$PWD/local/m2" > "$GRADLE_USER_HOME/gradle.properties"
